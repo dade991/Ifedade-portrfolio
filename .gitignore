@@ -1,0 +1,14 @@
+# Node artifacts (if any)
+node_modules/
+npm-debug.log
+
+# Mac/Windows system files
+.DS_Store
+Thumbs.db
+
+# VS Code settings (workspace-specific)
+.vscode/
+
+# Build artifacts
+dist/
+build/

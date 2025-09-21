@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" viewBox="0 0 800 600">
+  <rect width="100%" height="100%" fill="#f8f9fa"/>
+  <rect x="40" y="40" width="720" height="420" fill="#dee2e6"/>
+  <text x="50%" y="52%" dominant-baseline="middle" text-anchor="middle" fill="#6c757d" font-family="Arial, Helvetica, sans-serif" font-size="28">Project Image</text>
+  <text x="50%" y="60%" dominant-baseline="middle" text-anchor="middle" fill="#adb5bd" font-family="Arial, Helvetica, sans-serif" font-size="14">placeholder-1.jpg</text>
+</svg>
