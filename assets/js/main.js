@@ -210,8 +210,16 @@
    * Preview card: when clicking an index thumbnail, show a zoomed preview card
    */
   function initPreviewCard() {
-    const previewCard = document.getElementById('preview-card');
-    if (!previewCard) return;
+    // Create preview card dynamically if it's not in the DOM
+    let previewCard = document.getElementById('preview-card');
+    if (!previewCard) {
+      previewCard = document.createElement('div');
+      previewCard.id = 'preview-card';
+      previewCard.className = 'preview-card';
+      previewCard.setAttribute('aria-hidden', 'true');
+      previewCard.innerHTML = '<button class="close-btn" aria-label="Close preview">&times;</button><img src="" alt="Preview image"><div class="meta"><div class="title">Preview</div><div class="info"></div></div>';
+      document.body.appendChild(previewCard);
+    }
     const previewImg = previewCard.querySelector('img');
     const closeBtn = previewCard.querySelector('.close-btn');
 
@@ -239,20 +247,47 @@
     // Attach click handlers to index thumbnails
     document.querySelectorAll('#portfolio .portfolio-item img').forEach(img => {
       img.style.cursor = 'zoom-in';
-      img.addEventListener('click', (e) => {
+      // ensure we don't double-bind
+      img.removeEventListener('click', img._previewClick);
+      img._previewClick = (e) => {
         // prefer the larger portfolio file if preview link exists
         const previewLink = img.closest('.portfolio-item')?.querySelector('.preview-link');
-        let src = img.src;
+        let src = img.getAttribute('src') || img.src;
         if (previewLink && previewLink.getAttribute('href')) {
           src = previewLink.getAttribute('href');
         }
+        // Normalize relative URLs to absolute so preview loads reliably
+        if (src && src.startsWith('/')) src = window.location.origin + src;
         const title = img.alt || img.getAttribute('title') || (img.closest('.portfolio-item')?.querySelector('h4')?.textContent ?? 'Preview');
         showPreview(src, title);
-      });
+      };
+      img.addEventListener('click', img._previewClick);
     });
   }
 
   window.addEventListener('load', initPreviewCard);
+
+  // When preview-link inside portfolio-details is clicked, show preview-card
+  window.addEventListener('load', function() {
+    document.querySelectorAll('.portfolio-details .preview-link').forEach(link => {
+      link.addEventListener('click', function(e) {
+        e.preventDefault();
+        const href = this.getAttribute('href');
+        // Find preview-card show function by dispatching a click on a hidden image or re-use existing previewCard logic by creating a temporary Image element
+        const tempImg = document.createElement('img');
+        tempImg.src = href;
+        tempImg.alt = this.closest('.slide-details')?.querySelector('h3')?.textContent || 'Preview';
+        // Use the global preview-card if available
+        const previewCard = document.getElementById('preview-card');
+        if (previewCard) {
+          previewCard.querySelector('img').src = href;
+          previewCard.querySelector('.title').textContent = tempImg.alt;
+          previewCard.classList.add('show');
+          previewCard.setAttribute('aria-hidden', 'false');
+        }
+      });
+    });
+  });
 
   /**
    * Correct scrolling position upon page load for URLs containing hash links.
