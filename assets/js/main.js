@@ -207,6 +207,54 @@
   window.addEventListener("load", initSwiper);
 
   /**
+   * Preview card: when clicking an index thumbnail, show a zoomed preview card
+   */
+  function initPreviewCard() {
+    const previewCard = document.getElementById('preview-card');
+    if (!previewCard) return;
+    const previewImg = previewCard.querySelector('img');
+    const closeBtn = previewCard.querySelector('.close-btn');
+
+    function showPreview(src, title) {
+      previewImg.src = src;
+      previewCard.querySelector('.title').textContent = title || 'Preview';
+      previewCard.classList.add('show');
+      previewCard.setAttribute('aria-hidden', 'false');
+    }
+
+    function hidePreview() {
+      previewCard.classList.remove('show');
+      previewCard.setAttribute('aria-hidden', 'true');
+      // clear src after animation to free memory
+      setTimeout(() => previewImg.src = '', 300);
+    }
+
+    closeBtn.addEventListener('click', hidePreview);
+
+    // Close on Escape
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') hidePreview();
+    });
+
+    // Attach click handlers to index thumbnails
+    document.querySelectorAll('#portfolio .portfolio-item img').forEach(img => {
+      img.style.cursor = 'zoom-in';
+      img.addEventListener('click', (e) => {
+        // prefer the larger portfolio file if preview link exists
+        const previewLink = img.closest('.portfolio-item')?.querySelector('.preview-link');
+        let src = img.src;
+        if (previewLink && previewLink.getAttribute('href')) {
+          src = previewLink.getAttribute('href');
+        }
+        const title = img.alt || img.getAttribute('title') || (img.closest('.portfolio-item')?.querySelector('h4')?.textContent ?? 'Preview');
+        showPreview(src, title);
+      });
+    });
+  }
+
+  window.addEventListener('load', initPreviewCard);
+
+  /**
    * Correct scrolling position upon page load for URLs containing hash links.
    */
   window.addEventListener('load', function(e) {

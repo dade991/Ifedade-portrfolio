@@ -1385,6 +1385,57 @@ section,
   width: 100%;
 }
 
+/* Preview card for quick zoom-out preview on index thumbnails */
+.preview-card {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%) scale(0.9);
+  width: min(84vw, 900px);
+  max-height: 86vh;
+  background: var(--surface-color);
+  box-shadow: 0 20px 60px rgba(0,0,0,0.35);
+  border-radius: 12px;
+  overflow: hidden;
+  z-index: 999999;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 220ms ease, transform 260ms cubic-bezier(.2,.9,.2,1);
+}
+
+.preview-card.show {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translate(-50%, -50%) scale(1);
+}
+
+.preview-card img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 72vh;
+  object-fit: contain;
+  background: #000;
+}
+
+.preview-card .meta {
+  padding: 14px 18px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.preview-card .meta .title {
+  font-weight: 700;
+}
+
+.preview-card .close-btn {
+  background: transparent;
+  border: none;
+  font-size: 20px;
+  cursor: pointer;
+}
+
 .portfolio-details .swiper-wrapper {
   height: auto;
 }
